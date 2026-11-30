@@ -64,12 +64,13 @@ The analysis is based on the lectures and the paper, rather than an independent 
 
 \subsection{Knowledge Engineering and the Emergence of Knowledge Graphs}
 
-The lectures introduce knowledge engineering as a branch of artificial intelligence concerned with building, maintaining and using knowledge-based systems.
-Such a system combines a knowledge base with a program that reasons over the stored knowledge to solve problems in a particular domain.
-This perspective is broader than simply storing data: the system must represent domain knowledge in a form that a computer can process and use it to derive conclusions.
+The lecture introduced basic knowledge of knowledge graphs and the new application of knowledge graph in the era of large language models.
+What we learn is to master a system combines a knowledge base with a program that reasons over the stored knowledge to solve problems in a particular domain.
+This perspective is better than simply storing data: the system must represent domain knowledge in a form that a computer can optimize the modeling capabilities of large models.
 
-The development of the World Wide Web created a large collection of interconnected documents.
-Hyperlinks connect one document to another, but the content of a Web page is not necessarily represented in a form that machines can interpret as explicit facts and relationships.
+The development of the World Wide Web has created a large number of documents with practical linguistic significance.
+Hyperlinks, which is widely used in the web world, connect one document to another.
+However, the content of a Web page is not necessarily represented in a form that machines can interpret as explicit facts and relationships.
 The Semantic Web and the Web of Data introduce a shift from linking documents to publishing and interlinking data about things.
 Typed links make the meaning of a connection more explicit and support the integration of information across sources.
 
@@ -78,53 +79,55 @@ Typed links make the meaning of a connection more explicit and support the integ
 \captionof{figure}{The transition from the Web of Documents to the Web of Data. Source: Lecture 1, slide 17.}
 \end{reportvisual}
 
-Knowledge graphs are a representative knowledge-engineering technique in this environment.
-They organize information about real-world objects and concepts together with the relationships among them.
-The course introduces projects such as DBpedia, YAGO, Freebase, Wikidata, WordNet, BabelNet, NELL and Zhishi.me as examples of structured or linked knowledge resources.
+Knowledge graphs are a representative knowledge-engineering technique in the 20th century.
+Moreover, they organized information connecting with the real-world objects and concepts together with the relationships among them.
+To begin with, the course introduces projects such as DBpedia, YAGO, Freebase, Wikidata, WordNet, BabelNet, NELL and Zhishi.me as examples of structured or linked knowledge resources we may contact in our real life.
 These projects illustrate different ways of collecting, organizing and connecting knowledge from Web pages, encyclopedic resources and other data sources.
 
 \subsection{The Basic Structure of a Knowledge Graph}
 
-A knowledge graph can be viewed as a directed graph G = (V, E).
-Its vertices represent entities, concepts or literal values, while its directed, labeled edges represent relations or properties.
-At the data-model level, RDF expresses a fact as a triple (subject, predicate, object).
-The subject identifies the resource being described, the predicate specifies the relation or property, and the object identifies another resource or provides a literal value.
-A set of connected triples forms a graph that can represent facts and multi-step relationships.
+Knowledge graphs use labeled directed graphs (G= (V, E)) to represent knowledge.
+Among them, V is a set of nodes that can represent entities, concepts, or specific values is a set of edges, and the direction and label of the edges indicate the relationship between one node and another.
+In RDF, each fact is represented by a triple consisting of a subject, predicate, and object.
+For example, in "Zhang San - studied at - a certain university", the subject "Zhang San" is the described entity, the predicate "studied at" indicates a relationship, and the object "a certain university" is the entity pointed to by the relationship.
+The object can also be a specific attribute value, such as "Zhang San - Age -20".
+Multiple triplets can be connected through a common node.
+For example, by adding "a certain university located in Beijing", one can follow the path of "Zhang San \(\to\) a certain university \(\to\) Beijing" to find the city where Zhang San's university is located.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-02.png}
 \captionof{figure}{A semantic network as a graph-based knowledge representation. Source: Lecture 2, slide 8.}
 \end{reportvisual}
 
-The typed links described in the course provide the foundation for PathMind.
-In the paper's sports example, Fredbird identifies the St.
+We can learn from the figure that the typed links described in the lecture provide the foundation for PathMind.
+In the lecutre's sports example, Fredbird identifies the St.
 Louis Cardinals through a mascot relation, and a second relation connects the team to Busch Stadium.
-We can interpret the question as a two-hop traversal of entity--relation triples.
-This illustrates the practical value of the transition from a Web of Documents to a Web of Data: a system can retrieve an answer by following meaningful connections instead of merely matching words in documents.
-The example also shows why the structure and meaning of relations matter more than connectivity alone.
+Moreover, we can interpret the question as a two-hop traversal of entity--relation triples, which illustrates the practical value of the transition from a Web of Documents to another Web of Data.
+As a result, we can come up with a conclusion: the system can retrieve answers by following meaningful connections, rather than just matching words in the document.
+Last but not least, the example also shows why the structure and meaning of relations matter more than connectivity alone.
 
 \section{Knowledge Representation on the Semantic Web}
 
 \subsection{Classical Knowledge Representation Methods}
 
-Knowledge representation (KR) concerns expressing human knowledge in a representation that a computer can process.
-The lectures introduce several classical approaches.
-Mathematical logic represents statements through formal symbols and logical connectives; first-order predicate logic can describe individuals, properties and relations.
-Production rules express knowledge in an IF--THEN form, where the premise leads to a conclusion.
-A certainty factor can be attached to a rule to represent the confidence associated with uncertain knowledge.
+Knowledge representation (KR) includes expressing human knowledge in representations that computers can process.
+The lecture introduced several classic methods.
+For example, mathematical logic represents sentences through formal symbols and logical connectors; First order predicate logic can describe individuals, attributes, and relationships.
+Production rules express knowledge in the form of IF-THEN.
 
-A semantic network represents objects or concepts as nodes and their relationships as directed links.
-Labels on nodes and links make the structure readable, while the graph form makes connections explicit.
-A frame organizes information about a particular object or concept into slots.
-Slots can contain values, default information, procedures or links to other frames.
-These approaches offer different balances between readability, formal semantics and expressive power; the course uses them to explain the broader foundations of knowledge representation.
+Semantic networks use nodes to represent objects or concepts, and lines with arrows to represent their relationships.
+The labels on the nodes indicate what they represent, the labels on the lines indicate the meaning of the relationship, and the arrows indicate the direction of the relationship.
+A frame organizes relevant information about the same object or concept together.
+Each frame contains several slots, each slot recording information that can store specific values, default values, programs, or links to other frames.
+The lecture explains through these methods that different knowledge representation methods have their own emphasis.
+They differ in three aspects: whether it is easy for people to understand, whether the meaning expressed is strictly defined, and what knowledge can be expressed.
 
 \subsection{XML, RDF, RDFS and SPARQL}
 
 The lectures then introduce the Semantic Web data model.
-XML is a markup language designed for exchanging structured information.
-It provides a syntax for organizing elements and attributes, but XML syntax alone does not specify the meaning of the represented relationships.
-RDF addresses this issue with a graph-based data model in which facts are expressed as subject--predicate--object triples.
+XML is a markup language used for exchanging structured information.
+It organizes data through elements and attributes.
+To understand the relationship between these data, it is also necessary to know what each element and attribute represents, and the syntax of XML alone cannot determine these meanings.
 Resources are identified with URIs or IRIs, helping distinguish different objects that may share the same human-readable name.
 RDF can be serialized in formats such as Turtle and RDF/XML.
 
@@ -133,35 +136,35 @@ RDF can be serialized in formats such as Turtle and RDF/XML.
 \captionof{figure}{An RDF graph represented as a directed, labeled graph. Source: Lecture 2, slide 36.}
 \end{reportvisual}
 
-RDF Schema (RDFS) adds a vocabulary for describing classes, instances and properties.
-It supports class hierarchies through rdfs:subClassOf, property hierarchies through rdfs:subPropertyOf, and vocabulary constraints such as domain and range.
-These constructs allow a graph to describe not only individual facts but also the schema under which those facts should be interpreted.
-SPARQL is introduced as a query language for retrieving information from RDF data according to graph patterns.
+RDF uses graphs to represent data, which writes each fact as a triplet consisting of a subject, predicate, and object.
+The subject represents the described resource, the predicate indicates its attributes or its relationship with other resources, and the object represents the corresponding value or resource.
+RDF uses URI or IRI to identify resources, so that even if two resources have the same name, they can be distinguished by different identifiers.
+The same RDF graph can be written in different formats, including Turtle and RDF/XML.
 
 \subsection{Ontologies, OWL and Description Logic}
 
-The course explains that RDFS is not expressive enough for every modeling scenario.
-OWL (Web Ontology Language) provides a richer vocabulary for defining ontologies, including equivalence and disjointness between classes, class intersections and unions, property characteristics, inverse properties, restrictions and cardinalities.
+The lecture explains that RDFS is not enough for every modeling scenario.
+So we need to find other methods.
+For instance, OWL (Web Ontology Language) provides a richer vocabulary for defining ontologies, including equivalence and disjointness between classes, class intersections and unions, property characteristics, inverse properties, restrictions and cardinalities.
 An ontology gives an explicit specification of the concepts and relationships in a domain, making the intended meaning of the data more precise.
 
-Description Logic (DL) provides a formal foundation for OWL.
-It is introduced as a family of decidable fragments of first-order logic that balances expressive representation with computationally manageable reasoning.
+Description Logic (DL) provides a formal foundation for OWL which introduced as a family of decidable fragments of first-order logic that balances expressive representation with computationally manageable reasoning.
 Its basic elements are individuals, concepts and roles.
-A DL knowledge base commonly contains a TBox, which defines terminology and schema-level axioms, and an ABox, which records assertions about specific individuals.
-This distinction separates general domain definitions from facts about particular objects.
+Eventually, DL knowledge commonly contains a TBox, which defines terminology and schema-level axioms, and an ABox.
+It records assertions with regard to specific individuals.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-04.png}
 \captionof{figure}{The two components of a description-logic knowledge base: TBox and ABox. Source: Lecture 3, slide 16.}
 \end{reportvisual}
 
-Application to PathMind.
+As we apply the knowledge we learned to the to PathMind.
 We can describe the sports example as a graph pattern with two connected relation constraints: mascot(Fredbird, x) and arena\_stadium(x, y), where x is the intermediate team and y is the requested venue.
-This is conceptually similar to matching joined triple patterns in SPARQL.
 PathMind instead uses learned path selection and an LLM, allowing natural-language questions to guide the retrieval process.
 From the TBox/ABox distinction, we can further separate schema-level knowledge (such as the expected types of teams and stadiums) from instance-level facts.
-Such type constraints could be used to verify candidate answers, but the paper does not implement an OWL reasoner or execute SPARQL.
-The conclusion is that formal knowledge representation offers a useful standard for interpreting and checking learned reasoning, even when the reasoning algorithm itself is not symbolic.
+This type constraints could be used to verify candidate answers.
+To the opposite, the paper does not use an OWL reasoner or SPARQL.
+The conclusion is that formal knowledge representation offers a useful standard for interpreting and checking learned reasoning.
 
 \section{Knowledge Graph Reasoning}
 
@@ -299,28 +302,33 @@ Our conclusion is that reliable alignment should preserve entity identity and re
 
 \section{Integrated Case Analysis and Conclusions}
 
-To apply the course knowledge as a coherent workflow, we examined two cases reported in PathMind.
-In the successful Fredbird case, we first identify the topic entity, represent the question using two linked relation constraints, and inspect whether the retrieved evidence connects the mascot to the team and the team to the stadium.
-Both links are present, so the answer Busch Stadium is supported by the displayed facts.
-This case connects the course concepts of graph representation, graph-pattern matching and multi-hop reasoning to the paper's retrieval and answer-generation stages.
+To make the lecture knowledge as a workflow, we examined two cases reported in PathMind.
+First of all, in the successful Fredbird case, we first determine that the core entity in the problem is the mascot.
+Then we break down the problem into two connected conditions: which team the mascot belongs to and which stadium the team's home stadium is.
+The search results provide these two relationships.
+We can start from the mascot, pass through the team, and find its home stadium.
+From this, we learned that answer Busch Stadium is based on the facts retrieved.
 
-In the unsuccessful case concerning Dennis Daugaard and the Missouri River, the question requires a location satisfying both a governmental-position relation and a geographical constraint.
-The retrieved evidence instead contains a birthplace relation to Garretson and a separate river-related relation to South Dakota.
-Applying the logical-reasoning principles from the course, neither the birthplace fact alone nor the disconnected facts establish both required constraints.
-The missing governmental-position edge explains the reported error.
-These cases lead to three conclusions: correct representation is a prerequisite for retrieving evidence; semantic ranking helps distinguish useful paths from merely connected ones; and the final answer must still be checked against every query constraint.
-These are qualitative conclusions drawn from the published cases, not results of a new experiment.
+This case illustrates how the concepts in the course can be applied to the process of paper retrieval and answer generation.
+Mascots, teams, and stadiums are nodes in the diagram, and their relationships are represented by edges.
+When searching, the system searches for paths that meet the above two conditions, which reflects graph pattern matching.
+When generating answers, the system uses two relationships on the path to determine the field, which reflects multi hop reasoning.
 
 \section{Learning Outcomes from Part I}
 
-By representing the Fredbird question as connected triples and identifying the intermediate entity, I learned how the Web of Data supports multi-hop question answering and how a natural-language query can be interpreted as a graph pattern.
+When analyzing the problem with Fredbird, we transformed the natural language problem into two connected triplets and identified the middle entity that connects them.
+Through this process, we have completely understand how to transform a question into a graph pattern that needs to be matched, as well as how the Web of Data connects multiple facts and supports multi hop question answering.
 
-I learned how symbolic representation and statistical learning complement each other.
-RDF and description logic clarify the meaning and constraints of facts; embeddings and GNNs rank evidence.
-PathMind's path-selection results demonstrate the value of semantic relevance, while its failed case shows why relevance is not equivalent to logical entailment.
+We also understand how symbol representation and statistical learning complement each other.
+RDF uses triplets to explicitly record facts, and describing logic can further illustrate the constraints that related concepts and relationships need to satisfy.
+Embedded models and Graph Neural Networks (GNNs) can rank evidence based on its relevance to the problem.
+The path selection results of PathMind indicate that semantic relevance helps in filtering paths.
+However, from the failed cases, it can be seen that even if a path is related to the problem, the facts involved may not be sufficient to derive the answer.
 
-Finally, I learned to diagnose the complete reasoning pipeline: acquisition, entity linking and alignment determine available evidence; prioritization determines which paths reach the LLM; and verification determines whether the answer is supported.
-Part II examines how PathMind implements and evaluates its reasoning stages.
+Finally, we attempt to analyze whether the answer is based on the entire reasoning process.
+Data acquisition, entity linking, and entity alignment determine what evidence the system can find.
+The path sorting determines which evidence will be fed into the big language model, and the validation phase checks whether these pieces of evidence can support the final answer.
+The second part will further analyze how PathMind implements and evaluates these reasoning processes.
 
 \clearpage
 
@@ -347,11 +355,9 @@ The paper's contributions are a selective reasoning framework, a learned priorit
 
 \subsection{Knowledge graphs and task formulation}
 
-A knowledge graph is defined as G = (E, R, T), where E is the set of entities, R the set of relations and T the set of factual triples (head entity, relation, tail entity).
-A reasoning path is a sequence of connected triples.
-Given a natural-language question q, the task is to infer an answer entity a from G.
-The authors assume that topic entities in the question and labeled answer entities are linked to the graph.
-This assumption is important: the paper does not evaluate a fully open-ended system that must independently discover and link all question entities.
+The knowledge graph in this article is similar to the previous three chapters, as it connects different fixed points to find an endpoint from a starting point.
+In this article, the author assumes that the topic entity in the question and the marked answer entity is associated with the graph.
+This assumption is important: this article does not evaluate a fully open system that must independently discover and link all problem entities.
 
 The paper formulates answer prediction by marginalizing over candidate reasoning paths.
 In Equation (1), the retriever estimates which path is relevant to a question and the LLM estimates the probability of an answer conditioned on that path:
@@ -364,16 +370,17 @@ This formulation separates evidence discovery from answer generation, making the
 
 \subsection{Retrieval-augmented and synergy-augmented methods}
 
-Retrieval-augmented approaches retrieve graph triples or paths before passing the evidence to an LLM.
-RoG, for example, uses relational planning, retrieval and reasoning, while GNN-RAG uses graph neural retrieval and shortest paths to supply structured evidence.
-These methods reduce the need for repeated LLM calls, but a retrieved path can be structurally valid without being useful for the specific question.
-Treating several candidate paths alike can obscure the evidence that actually supports an answer.
+The retrieval enhancement method first identifies relevant triplets or paths from the knowledge graph, and then submits these evidences to the large language model.
+RoG first plans which relationships to search along to answer the question, then retrieves the corresponding path, and infers based on the retrieval results.
+GNN-RAG uses graph neural networks for retrieval and provides structured evidence to the model through the shortest path.
+This type of method can reduce the number of times a large language model is called.
+However, even if a path can be connected in the graph, it may not necessarily help answer the current question.
+If multiple candidate paths are equally important, the evidence that truly supports the answer is easily overlooked.
 
-Synergy-augmented approaches such as Think-on-Graph (ToG) use the LLM to interact with the graph iteratively.
-Plan-on-Graph (PoG) introduces self-correcting adaptive planning.
-Such methods can adjust their search in response to intermediate discoveries, but repeated interactions with the LLM and the graph increase inference overhead.
-Their effectiveness is also sensitive to the breadth and depth of the search.
-The paper illustrates this contrast in Figure 10 through an example question about Amazon's competitor in the global marketplace.
+The collaborative method enables the large language model to interact with the knowledge graph in multiple rounds during the search process.
+Think on Graph (ToG) adopts this approach, while Plan on Graph (PoG) further incorporates a self correction mechanism, allowing the model to adjust its search plan based on the information found midway.
+How many branches to consider and how many steps to search along each branch when searching will affect the final result.
+In Figure 10, the paper illustrates the differences between retrieval enhancement methods and collaborative enhancement methods in finding evidence through the question "Who are Amazon's competitors in the global market."
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-10.png}
@@ -382,18 +389,22 @@ The paper illustrates this contrast in Figure 10 through an example question abo
 
 \subsection{Research motivation}
 
-PathMind occupies a middle position.
-It retains the efficiency of retrieval-augmented reasoning while introducing a learned mechanism to evaluate which graph trajectories deserve attention.
-For example, a question about a company's competitor may be supported by evidence involving a shared market, whereas paths linking the companies through a common partner may be less informative.
-The example in the paper illustrates semantic relevance rather than a universally valid logical rule: sharing a market does not by itself prove competition.
+What PathMind's do is between retrieval enhancement methods and collaborative enhancement methods.
+It reduces the efficiency of retrieval augmentation methods while learning through training how to evaluate candidate paths based on the problem by prioritizing evidence that is more helpful in answering the question.
+
+Let's look back to the previously mentioned example, two companies operating in the same market, this clue is usually closer to the problem than "two companies have a common partner".
+This example illustrates how semantic relevance helps the model filter paths.
+To conclude that there is a competitive relationship between the two companies, more evidence is needed.
 
 \section{The PathMind Framework}
 
 \subsection{Overall architecture and subgraph retrieval}
 
-The framework consists of three consecutive modules: subgraph retrieval, path prioritization and knowledge reasoning.
-Figure 11 reproduces the architecture in the source paper.
-A local graph is constructed first, promising paths are then selected, and the LLM receives textual representations of those paths to answer the question.
+Figure 11 shows the different part of PathMind in the original paper.
+The entire Q\&A process is divided into three sequential stages.
+The first step is subgraph retrieval, where the system identifies entities and relationships related to the problem from the knowledge graph and constructs local subgraphs.
+Next is path sorting, where the system prioritizes the paths that are helpful in answering the question based on the relevance of each candidate path in the subgraph to the problem.
+Finally, there is knowledge reasoning, where the system converts the selected path into text and hands it over to the large language model, which answers questions based on this evidence.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-11.png}
@@ -618,7 +629,7 @@ These cases suggest that explicit paths facilitate inspection, while also reveal
 
 \subsection{Relevance to Web Science}
 
-PathMind is relevant to Web Science because the Web is not merely a collection of documents but also a network of entities and relationships.
+PathMind is relevant to Web Science not only because the Web is not merely a collection of documents but also a network of entities and relationships.
 The Semantic Web aims to make such relationships machine-readable, and knowledge graphs provide a practical representation for connecting structured information across domains.
 PathMind demonstrates how graph structure can be combined with natural-language interfaces: graph retrieval provides factual context, semantic prioritization identifies relevant connections, and the LLM translates those connections into an answer intelligible to users.
 
@@ -626,11 +637,11 @@ The integrated analysis in Part I connects formal knowledge representation, grap
 Part II builds on those conclusions by examining how its learned retriever and two-stage LLM training operate and how the authors evaluate them.
 The distinction between upstream graph quality and downstream evidence selection is essential: the paper assumes linked topic entities and an existing graph, rather than solving the full knowledge-engineering pipeline.
 
-Potential applications include semantic search, question answering over organizational data, digital libraries and recommendation systems.
-For example, a user may ask a question that links an author, an institution and a research topic across several graph relations.
-A path-based system could expose the supporting connections rather than returning only a list of documents.
-These are potential applications inferred from the architecture, not applications independently evaluated in the paper.
-In real Web environments, entity linking, source provenance, graph updates and access control would also have to be addressed.
+From this design perspective, we may infer that PathMind has the potential to be used for semantic search, organizing internal data Q\&A, digital libraries, and recommendation systems.
+Taking digital libraries as an example, if a question involves the author, affiliated institution, and research topic simultaneously, the system can search for answers along the relationships in the graph and show users how these information are connected.
+In this way, users can not only obtain relevant documents, but also view the basis for their answers.
+These applications were speculated based on system design, and the paper did not verify their effectiveness item by item.
+Using such systems in a real World Wide Web environment also requires addressing issues such as entity linking, source tracing, graph updates, and access control.
 
 \subsection{Strengths and Limitations}
 
