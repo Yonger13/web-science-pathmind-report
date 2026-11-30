@@ -167,19 +167,23 @@ The conclusion is that formal knowledge representation offers a useful standard 
 
 \subsection{Logical Reasoning}
 
-Knowledge graph reasoning aims to infer new knowledge from the facts already represented in a graph.
-The lectures distinguish logical reasoning from statistical reasoning.
-Within logical reasoning, deductive reasoning determines whether a conclusion follows from given premises and a rule; inductive reasoning uses observed examples to support the formulation of a general rule; and abductive reasoning seeks a plausible set of preconditions or explanations for an observation.
-The course then focuses on deductive reasoning and reviews basic inference patterns such as Modus Ponens, together with two common strategies: forward reasoning and backward reasoning.
+A knowledge graph can support conclusions that no triple states explicitly.
+The course distinguishes two ways of drawing such inferences, one grounded in logic and the other in statistical patterns.
+In deductive reasoning, a conclusion follows from the stated premises and rules.
+Modus ponens is a simple example.
+Given ``if \(P\), then \(Q\)'' and the fact \(P\), we can infer \(Q\).
+Induction uses observations to propose a more general rule, while abduction looks for a plausible explanation of something already observed.
 
-Forward reasoning, or forward chaining, starts from available data and repeatedly applies inference rules to derive additional facts until a goal is reached or no more rules can be applied.
-Materialization computes implicit statements that follow from the assertions and rules, while classification computes implicit subclass relationships from ontology axioms.
-Backward reasoning, or backward chaining, starts with a goal and works backward to identify the facts or rules that would be sufficient to establish it.
-The two strategies differ in whether inference is driven primarily by available facts or by a query goal.
+Forward and backward chaining put deductive rules to work in different orders.
+In forward chaining (Figure~\ref{fig:forward-chaining}), the reasoner looks for a rule whose premises already hold, adds its conclusion to the known facts and continues until it reaches the goal or can derive nothing new.
+Adding these implied facts to the graph is known as materialization.
+Ontology classification derives a particular kind of consequence from ontology axioms, namely implicit subclass relationships.
+Backward chaining begins with the query itself.
+The reasoner finds a rule whose conclusion matches the goal, then works back through its premises to see whether they hold.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-05.png}
-\captionof{figure}{Forward reasoning (forward chaining) from available facts and inference rules. Source: Lecture 3, slide 30.}
+\captionof{figure}{Forward reasoning (forward chaining) from available facts and inference rules. Source: Lecture 3, slide 30.}\label{fig:forward-chaining}
 \end{reportvisual}
 
 Application to PathMind.
@@ -191,19 +195,23 @@ A plausible explanation should be checked against the complete question, especia
 
 \subsection{Statistical Reasoning and Knowledge Graph Embeddings}
 
-Statistical reasoning uses learned models to fit observed examples and estimate the probability of missing or unobserved knowledge.
-Knowledge graph embedding is one such approach.
-It maps discrete entities and relations into continuous, usually low-dimensional vector representations.
-These representations allow a model to score candidate triples and support tasks such as predicting a missing entity or relation.
+Statistical reasoning starts with the triples a graph already contains and uses patterns in those triples to assess how plausible a missing fact might be.
+Knowledge graph embeddings give this idea a practical form.
+They represent entities and relations as vectors in a continuous space, usually of relatively low dimension.
+To predict a missing tail entity, for example, the model scores triples formed with different candidates and ranks them.
+The same principle applies to a missing relation.
 
-The course uses TransE to illustrate translation-based embedding.
-For a triple (h, r, t), the relation r is modeled as a translation from the head entity h toward the tail entity t; a true triple should have a small distance between h + r and t.
-The lectures also introduce variants such as TransH and TransR, motivated in part by the difficulty of modeling one-to-many, many-to-one and many-to-many relations with the basic TransE formulation.
-Embedding-based reasoning complements symbolic reasoning: it can generalize from learned patterns, while symbolic rules and graph paths provide explicit relationships that can be inspected.
+TransE treats a relation as a translation.
+For a plausible triple \((h,r,t)\), adding the relation vector \(r\) to the head vector \(h\) should bring it close to the tail vector \(t\) (Figure~\ref{fig:transe}).
+The difficulty with a one-to-many relation is that several distinct tails must all lie near the same point, \(h+r\).
+Many-to-one and many-to-many relations pose similar problems.
+TransH projects entity vectors onto a relation-specific hyperplane before translation.
+TransR instead maps them into a vector space specific to the relation.
+These models can suggest links from patterns in the data, while rules and graph paths let a reader trace the explicit relationships behind an inference.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-06.png}
-\captionof{figure}{TransE models a relation as a translation from a head entity to a tail entity. Source: Lecture 3, slide 63.}
+\captionof{figure}{TransE models a relation as a translation from a head entity to a tail entity. Source: Lecture 3, slide 63.}\label{fig:transe}
 \end{reportvisual}
 
 Application and conclusion.
@@ -391,65 +399,74 @@ The example in the paper illustrates semantic relevance rather than a universall
 
 \subsection{Overall architecture and subgraph retrieval}
 
-The framework consists of three consecutive modules: subgraph retrieval, path prioritization and knowledge reasoning.
-Figure 11 reproduces the architecture in the source paper.
-A local graph is constructed first, promising paths are then selected, and the LLM receives textual representations of those paths to answer the question.
+Figure~\ref{fig:pathmind-framework} follows a question about Amazon through PathMind.
+The retriever starts from Amazon, the entity named in the question, and builds a local graph.
+A second module ranks candidate entities as it explores paths through that graph.
+The language model then receives the selected paths as text and uses them as evidence for its answer.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-11.png}
-\captionof{figure}{PathMind architecture. Source: the PathMind paper, Figure 2, p. 15388.}
+\captionof{figure}{PathMind architecture. Source: the PathMind paper, Figure 2, p. 15388.}\label{fig:pathmind-framework}
 \end{reportvisual}
 
-For each linked topic entity, the retrieval module extracts its k-hop neighborhood.
-The union of these neighborhoods determines the entity set of the query subgraph; relational triples connecting these entities form its edges.
-In the reported implementation, k is set to three.
-Restricting the search to a question-specific subgraph reduces the number of entities to be processed, but any answer or essential relation omitted at this step may become inaccessible to later modules.
+Retrieval begins with the topic entities that the system has linked to the knowledge graph.
+Around each one, PathMind collects the entities reachable within \(k\) hops and takes the union of these neighborhoods.
+Triples connecting the entities in that union supply the edges of the question-specific subgraph.
+The authors use \(k=3\).
+This limits the size of the search, but it also sets a boundary on the available evidence.
+If a path to the answer requires an edge outside the subgraph, the later ranking stage cannot recover that path.
 
-A graph neural network (GNN) encodes the subgraph using relation-dependent message passing.
-At each layer, a node aggregates transformed representations of adjacent entities and updates its own state.
-Relation matrices are trainable, and node and relation representations are initially random.
-After multiple layers, the learned embeddings encode local structural dependencies.
-A pretrained BERT encoder produces the question representation used to condition path scoring.
+A graph neural network (GNN) encodes the retrieved subgraph.
+At each layer, a node receives messages from its neighbors.
+A trainable matrix for the connecting relation transforms each neighbor's representation before the node aggregates the messages and updates its own state.
+Node and relation embeddings start from random values.
+After several layers, a node's representation incorporates information from several hops away.
+A pretrained BERT encoder supplies a separate representation of the question, which the model uses when scoring candidate entities.
 
 \subsection{Semantic-aware path prioritization}
 
-PathMind draws inspiration from A* search, which evaluates a state using the cost already incurred and the estimated cost remaining.
-The paper adapts this idea to semantic relations rather than geometric distance.
-A learned score guides the selection of candidate entities, allowing the retriever to consider both the evidence accumulated along a path and its potential relevance to an unknown target answer.
+A* ranks a search state using the cost of reaching it and an estimate of the cost still to come.
+PathMind borrows this distinction to decide which entity to explore next.
+Figure~\ref{fig:path-priority} shows why the question matters.
+Google and Retail are each one hop from Amazon, but for a question about a competitor, the model assigns Retail the higher priority.
+The two routes have the same length at this point and offer different evidence about competition.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-12.png}
-\captionof{figure}{Accumulated and estimated future costs for candidate entities. Source: the PathMind paper, Figure 3, p. 15389.}
+\captionof{figure}{Accumulated and estimated future costs for candidate entities. Source: the PathMind paper, Figure 3, p. 15389.}\label{fig:path-priority}
 \end{reportvisual}
 
-The accumulated representation d(q, e) aggregates query-conditioned triple weights over paths connecting the question's topic entities to a current entity e.
-Each triple weight is derived from its entity and relation representations and the question embedding.
-Thus, two paths of identical length can receive different semantic evaluations.
-The future component f(e, a) is estimated through a feed-forward network that takes the accumulated representation and the question as input, rather than requiring the unknown answer at inference time.
+The first term, \(d(q,e)\), collects evidence along paths from the topic entities for query \(q\) to the current entity \(e\).
+In Equation~\eqref{eq:accumulated}, each triple \(\tau\) contributes a weight that depends on its head, relation and tail representations and on the question embedding.
+The second term, \(f(e,a)\), estimates how promising \(e\) is for reaching an answer \(a\).
+Although \(a\) appears in the notation, the feed-forward network (FFN) in Equation~\eqref{eq:future} takes only \(d(q,e)\) and the question representation as inputs.
+Equation~\eqref{eq:priority} combines the two terms into a priority score.
 
-\[
+\begin{equation}
 d(q,e) = \sum_{\pi \in \Pi(q \to e)} \sum_{\tau \in \pi} w_q(\tau)
-\]
+\tag{3}\label{eq:accumulated}
+\end{equation}
 
-\[
+\begin{equation}
 f(e,a) = \operatorname{FFN}([d(q,e),q])
-\]
+\tag{4}\label{eq:future}
+\end{equation}
 
-\[
+\begin{equation}
 s_q(e) = \operatorname{sigmoid}(\operatorname{MLP}(d(q,e) + f(e,a)))
-\]
+\tag{5}\label{eq:priority}
+\end{equation}
 
-The equations above summarize Equations (3)--(5) in the PathMind paper.
-FFN denotes the feed-forward network and \(\tau\) denotes a triple.
-The score is trained through binary cross-entropy: answer entities are positive examples and other subgraph entities are negative examples.
-During retrieval, the model repeatedly selects the top-K entities according to the learned scores.
-The authors use K = 3 and maximum iteration counts of two for WebQSP and four for CWQ.
-Unlike classical A*, the learned score is not demonstrated to be an admissible heuristic; the method should therefore be understood as A*-inspired prioritization rather than an optimal-path guarantee.
+The expressions above summarize Equations~\eqref{eq:accumulated}--\eqref{eq:priority} in the paper.
+To learn the priority score, PathMind minimizes binary cross-entropy over the entities in each query subgraph.
+The known answer entities serve as positive examples and the remaining entities as negatives.
+At retrieval time, the model keeps the \(K\) highest-scoring candidates in each round.
+The authors set \(K=3\) and allow up to two rounds on WebQSP and four on CWQ.
 
-The selection procedure operates over candidate entities rather than evaluating every possible complete path.
-In each iteration, the learned scores rank the candidates and retain a limited number for further exploration.
-This restricts the branching factor, but a relevant branch can be discarded early if its intermediate entities receive low scores.
-Unlike an exhaustive search, the method trades guaranteed coverage for practical retrieval efficiency.
+Ranking intermediate entities keeps the search manageable because the retriever can drop a branch before it has explored every path through it.
+The same decision can cost it a useful path if an intermediate entity scores poorly.
+The analogy with A* has a limit here.
+The authors do not establish that the learned estimate is an admissible heuristic, so the procedure carries no guarantee of finding an optimal path.
 
 \subsection{Task-specific instruction tuning}
 
@@ -523,18 +540,20 @@ These comparisons suggest greater benefits when evidence selection must handle c
 \textbf{Variant} & \textbf{\shortstack{WebQSP \\ Hits@1}} & \textbf{\shortstack{WebQSP \\ F1}} & \textbf{\shortstack{CWQ \\ Hits@1}} & \textbf{\shortstack{CWQ \\ F1}} \\
 \midrule
 \textbf{PathMind} & \textbf{89.5} & \textbf{72.8} & \textbf{70.7} & \textbf{61.4} \\
-\textbf{Without prioritization} & \textbf{84.0} & \textbf{66.2} & \textbf{64.3} & \textbf{56.1} \\
-\textbf{Without alignment} & \textbf{87.1} & \textbf{69.5} & \textbf{67.2} & \textbf{58.6} \\
-\textbf{Without training} & \textbf{66.8} & \textbf{48.0} & \textbf{41.3} & \textbf{27.4} \\
+Without prioritization & 84.0 & 66.2 & 64.3 & 56.1 \\
+Without alignment & \textbf{87.1} & \textbf{69.5} & \textbf{67.2} & \textbf{58.6} \\
+Without training & 66.8 & 48.0 & 41.3 & 27.4 \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Model ablations (\%), adapted from the PathMind paper, Table 2.}
+\captionof{table}{Model ablations (\%), adapted from the PathMind paper, Table 2. Bold values identify the full model and the strongest ablated variant for each metric.}\label{tab:model-ablations}
 \end{reportvisual}
 
-Removing path prioritization reduces Hits@1 by 5.5 and 6.4 percentage points on WebQSP and CWQ, respectively.
-Removing preference alignment reduces the corresponding scores by 2.4 and 3.5 points.
-Eliminating the two-stage training procedure causes the largest decline, particularly on CWQ, where F1 decreases by 34.0 points.
-The results support the importance of both retrieval quality and task-specific training, but the effects should not be interpreted as independent additive contributions because the modules interact.
+Of the three ablated variants in Table~\ref{tab:model-ablations}, the one trained without preference alignment comes closest to the full model.
+Its Hits@1 drops by 2.4 percentage points on WebQSP and 3.5 on CWQ.
+Removing path prioritization costs more on both datasets, with corresponding drops of 5.5 and 6.4 points.
+The largest loss occurs when the authors omit both training stages.
+On CWQ, F1 falls from 61.4\% to 27.4\%, a drop of 34.0 points.
+Each comparison uses the full model as its reference, so adding the drops would not isolate the contribution of each component.
 
 \begin{reportvisual}
 \small
@@ -543,23 +562,31 @@ The results support the importance of both retrieval quality and task-specific t
 \toprule
 \textbf{Path selection} & \textbf{\shortstack{WebQSP \\ Hits@1}} & \textbf{\shortstack{WebQSP \\ F1}} & \textbf{\shortstack{CWQ \\ Hits@1}} & \textbf{\shortstack{CWQ \\ F1}} \\
 \midrule
-\textbf{Random paths} & \textbf{35.6} & \textbf{10.4} & \textbf{26.8} & \textbf{7.9} \\
-\textbf{Shortest paths} & \textbf{85.4} & \textbf{68.1} & \textbf{66.2} & \textbf{57.8} \\
-\textbf{Important paths} & \textbf{89.5} & \textbf{72.8} & \textbf{70.7} & \textbf{61.4} \\
+Random paths & 35.6 & 10.4 & 26.8 & 7.9 \\
+Shortest paths & \textbf{85.4} & \textbf{68.1} & \textbf{66.2} & \textbf{57.8} \\
+Important paths & 89.5 & 72.8 & 70.7 & 61.4 \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Path selection strategies (\%), adapted from the PathMind paper, Table 3.}
+\captionof{table}{Path selection strategies (\%), adapted from the PathMind paper, Table 3. Bold values mark the higher score among the random and shortest-path baselines.}\label{tab:path-selection}
 \end{reportvisual}
 
-Semantic prioritization outperforms random walks and shortest paths.
-Relative to shortest paths, it improves F1 by 4.7 points on WebQSP and 3.6 points on CWQ.
-The findings demonstrate that structural proximity alone is not a sufficient criterion for evidence selection.
-The authors also vary K from one to five: F1 rises initially but tends to decrease beyond K = 3, despite improved retrieval coverage and more retrieved paths.
-This illustrates a trade-off between completeness and noise.
+The choice of path matters even before the learned ranking comes into play.
+On WebQSP, F1 rises from 10.4\% for random paths to 68.1\% for shortest paths (Table~\ref{tab:path-selection}).
+CWQ shows a similar jump, from 7.9\% to 57.8\%.
+Shortest paths therefore provide the stronger baseline on both datasets.
+PathMind's learned ranking (``Important paths'') raises F1 by a further 4.7 percentage points on WebQSP and 3.6 on CWQ.
+Even when short paths are available, the relations along them help distinguish evidence that fits the question.
+
+How many candidate entities should the retriever keep at each step?
+In Figure~\ref{fig:node-budget}, increasing \(K\) from one to five consistently yields more paths and broader answer coverage on both datasets.
+Answer quality improves at first.
+F1 rises through \(K=3\), barely changes at \(K=4\) and falls at \(K=5\).
+The authors' choice of three candidates per step captures most of the observed F1 improvement.
+Beyond that point, the additional paths may make it harder for the language model to identify the evidence it needs.
 
 \begin{reportvisual}
 \includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-13.png}
-\captionof{figure}{Effect of the node-selection budget on retrieval coverage and reasoning performance. Source: the PathMind paper, Figure 4, p. 15391.}
+\captionof{figure}{Effect of the node-selection budget on retrieval coverage and reasoning performance. Source: the PathMind paper, Figure 4, p. 15391.}\label{fig:node-budget}
 \end{reportvisual}
 
 \subsection{Transferability and scalability}
