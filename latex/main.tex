@@ -19,6 +19,7 @@
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \centering
 \vspace*{17mm}
@@ -46,10 +47,13 @@ Student Number  & Name \rule{0pt}{1.7em}\\ \hline
 \end{tabular}
 \end{titlepage}
 \setcounter{page}{1}
+\hypersetup{pageanchor=true}
 
 \part*{I. Course Knowledge and Its Application to PathMind}
 
 \setcounter{section}{0}
+
+\renewcommand*{\theHsection}{I.\arabic{section}}
 
 This part revisits the main topics taught in Web Science and applies them to the analysis of PathMind, a framework for knowledge graph reasoning with large language models.
 For each topic, we examine how the course concepts explain a design choice, a prerequisite or a limitation of the framework.
@@ -323,6 +327,8 @@ Part II examines how PathMind implements and evaluates its reasoning stages.
 \part*{II. Exploring PathMind: Knowledge Graph Reasoning with Large Language Models}
 
 \setcounter{section}{0}
+
+\renewcommand*{\theHsection}{II.\arabic{section}}
 
 A review of Liu et al., presented at the Fortieth AAAI Conference on Artificial Intelligence (AAAI 2026).
 
