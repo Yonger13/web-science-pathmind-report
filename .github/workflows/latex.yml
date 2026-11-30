@@ -23,12 +23,12 @@ jobs:
       - name: Install TeX Live
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra cm-super
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra lmodern fonts-texgyre fonts-texgyre-math
       - name: Compile and check the report
         working-directory: latex
         run: |
-          pdflatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
-          pdflatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
+          xelatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
+          xelatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
           if grep -E 'Missing character:|LaTeX Warning:.*undefined|Overfull' main.log; then
             exit 1
           fi
