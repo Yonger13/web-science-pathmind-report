@@ -1,0 +1,40 @@
+name: Build LaTeX report
+
+on:
+  pull_request:
+    paths:
+      - 'latex/**'
+      - '.github/workflows/latex.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'latex/**'
+      - '.github/workflows/latex.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra cm-super
+      - name: Compile and check the report
+        working-directory: latex
+        run: |
+          pdflatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
+          pdflatex -halt-on-error -interaction=nonstopmode -file-line-error main.tex
+          if grep -E 'Missing character:|LaTeX Warning:.*undefined|Overfull' main.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pathmind-report-pdf
+          path: latex/main.pdf
+          if-no-files-found: error
+          retention-days: 7
