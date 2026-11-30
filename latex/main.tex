@@ -1,0 +1,689 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{1.5em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+
+% A minipage keeps each picture or table with its caption and in source order.
+\newenvironment{reportvisual}
+  {\par\noindent\begin{minipage}{\linewidth}\centering}
+  {\end{minipage}\par}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{17mm}
+{\large 2026-2027-1\par}
+\vspace{8mm}
+{\LARGE\bfseries The Final Report of\\[0.5em] Web Science\par}
+\vspace{8mm}
+{\large Instructor: Tianxing Wu\par}
+\vspace{14mm}
+School \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\\[0.5em]
+Major \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\\[0.5em]
+Group \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\par
+\vspace{14mm}
+{\large\bfseries Group Members\par}
+\vspace{4mm}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{0.29\linewidth}|p{0.29\linewidth}|}
+\hline
+Student Number  & Name \rule{0pt}{1.7em}\\ \hline
+ &  \rule{0pt}{1.7em}\\ \hline
+ &  \rule{0pt}{1.7em}\\ \hline
+ &  \rule{0pt}{1.7em}\\ \hline
+ &  \rule{0pt}{1.7em}\\ \hline
+ &  \rule{0pt}{1.7em}\\ \hline
+\end{tabular}
+\end{titlepage}
+\setcounter{page}{1}
+
+\part*{I. Course Knowledge and Its Application to PathMind}
+
+\setcounter{section}{0}
+
+This part revisits the main topics taught in Web Science and applies them to the analysis of PathMind, a framework for knowledge graph reasoning with large language models.
+For each topic, we examine how the course concepts explain a design choice, a prerequisite or a limitation of the framework.
+We then analyze published examples and experimental results to draw conclusions about the relationship between knowledge representation, reasoning and data quality.
+The analysis is based on the lectures and the paper, rather than an independent implementation or reproduction.
+
+\section{From the Web of Documents to the Web of Data}
+
+\subsection{Knowledge Engineering and the Emergence of Knowledge Graphs}
+
+The lectures introduce knowledge engineering as a branch of artificial intelligence concerned with building, maintaining and using knowledge-based systems.
+Such a system combines a knowledge base with a program that reasons over the stored knowledge to solve problems in a particular domain.
+This perspective is broader than simply storing data: the system must represent domain knowledge in a form that a computer can process and use it to derive conclusions.
+
+The development of the World Wide Web created a large collection of interconnected documents.
+Hyperlinks connect one document to another, but the content of a Web page is not necessarily represented in a form that machines can interpret as explicit facts and relationships.
+The Semantic Web and the Web of Data introduce a shift from linking documents to publishing and interlinking data about things.
+Typed links make the meaning of a connection more explicit and support the integration of information across sources.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-01.png}
+\captionof{figure}{The transition from the Web of Documents to the Web of Data. Source: Lecture 1, slide 17.}
+\end{reportvisual}
+
+Knowledge graphs are a representative knowledge-engineering technique in this environment.
+They organize information about real-world objects and concepts together with the relationships among them.
+The course introduces projects such as DBpedia, YAGO, Freebase, Wikidata, WordNet, BabelNet, NELL and Zhishi.me as examples of structured or linked knowledge resources.
+These projects illustrate different ways of collecting, organizing and connecting knowledge from Web pages, encyclopedic resources and other data sources.
+
+\subsection{The Basic Structure of a Knowledge Graph}
+
+A knowledge graph can be viewed as a directed graph G = (V, E).
+Its vertices represent entities, concepts or literal values, while its directed, labeled edges represent relations or properties.
+At the data-model level, RDF expresses a fact as a triple (subject, predicate, object).
+The subject identifies the resource being described, the predicate specifies the relation or property, and the object identifies another resource or provides a literal value.
+A set of connected triples forms a graph that can represent facts and multi-step relationships.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-02.png}
+\captionof{figure}{A semantic network as a graph-based knowledge representation. Source: Lecture 2, slide 8.}
+\end{reportvisual}
+
+The typed links described in the course provide the foundation for PathMind.
+In the paper's sports example, Fredbird identifies the St.
+Louis Cardinals through a mascot relation, and a second relation connects the team to Busch Stadium.
+We can interpret the question as a two-hop traversal of entity--relation triples.
+This illustrates the practical value of the transition from a Web of Documents to a Web of Data: a system can retrieve an answer by following meaningful connections instead of merely matching words in documents.
+The example also shows why the structure and meaning of relations matter more than connectivity alone.
+
+\section{Knowledge Representation on the Semantic Web}
+
+\subsection{Classical Knowledge Representation Methods}
+
+Knowledge representation (KR) concerns expressing human knowledge in a representation that a computer can process.
+The lectures introduce several classical approaches.
+Mathematical logic represents statements through formal symbols and logical connectives; first-order predicate logic can describe individuals, properties and relations.
+Production rules express knowledge in an IF--THEN form, where the premise leads to a conclusion.
+A certainty factor can be attached to a rule to represent the confidence associated with uncertain knowledge.
+
+A semantic network represents objects or concepts as nodes and their relationships as directed links.
+Labels on nodes and links make the structure readable, while the graph form makes connections explicit.
+A frame organizes information about a particular object or concept into slots.
+Slots can contain values, default information, procedures or links to other frames.
+These approaches offer different balances between readability, formal semantics and expressive power; the course uses them to explain the broader foundations of knowledge representation.
+
+\subsection{XML, RDF, RDFS and SPARQL}
+
+The lectures then introduce the Semantic Web data model.
+XML is a markup language designed for exchanging structured information.
+It provides a syntax for organizing elements and attributes, but XML syntax alone does not specify the meaning of the represented relationships.
+RDF addresses this issue with a graph-based data model in which facts are expressed as subject--predicate--object triples.
+Resources are identified with URIs or IRIs, helping distinguish different objects that may share the same human-readable name.
+RDF can be serialized in formats such as Turtle and RDF/XML.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-03.png}
+\captionof{figure}{An RDF graph represented as a directed, labeled graph. Source: Lecture 2, slide 36.}
+\end{reportvisual}
+
+RDF Schema (RDFS) adds a vocabulary for describing classes, instances and properties.
+It supports class hierarchies through rdfs:subClassOf, property hierarchies through rdfs:subPropertyOf, and vocabulary constraints such as domain and range.
+These constructs allow a graph to describe not only individual facts but also the schema under which those facts should be interpreted.
+SPARQL is introduced as a query language for retrieving information from RDF data according to graph patterns.
+
+\subsection{Ontologies, OWL and Description Logic}
+
+The course explains that RDFS is not expressive enough for every modeling scenario.
+OWL (Web Ontology Language) provides a richer vocabulary for defining ontologies, including equivalence and disjointness between classes, class intersections and unions, property characteristics, inverse properties, restrictions and cardinalities.
+An ontology gives an explicit specification of the concepts and relationships in a domain, making the intended meaning of the data more precise.
+
+Description Logic (DL) provides a formal foundation for OWL.
+It is introduced as a family of decidable fragments of first-order logic that balances expressive representation with computationally manageable reasoning.
+Its basic elements are individuals, concepts and roles.
+A DL knowledge base commonly contains a TBox, which defines terminology and schema-level axioms, and an ABox, which records assertions about specific individuals.
+This distinction separates general domain definitions from facts about particular objects.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-04.png}
+\captionof{figure}{The two components of a description-logic knowledge base: TBox and ABox. Source: Lecture 3, slide 16.}
+\end{reportvisual}
+
+Application to PathMind.
+We can describe the sports example as a graph pattern with two connected relation constraints: mascot(Fredbird, x) and arena\_stadium(x, y), where x is the intermediate team and y is the requested venue.
+This is conceptually similar to matching joined triple patterns in SPARQL.
+PathMind instead uses learned path selection and an LLM, allowing natural-language questions to guide the retrieval process.
+From the TBox/ABox distinction, we can further separate schema-level knowledge (such as the expected types of teams and stadiums) from instance-level facts.
+Such type constraints could be used to verify candidate answers, but the paper does not implement an OWL reasoner or execute SPARQL.
+The conclusion is that formal knowledge representation offers a useful standard for interpreting and checking learned reasoning, even when the reasoning algorithm itself is not symbolic.
+
+\section{Knowledge Graph Reasoning}
+
+\subsection{Logical Reasoning}
+
+Knowledge graph reasoning aims to infer new knowledge from the facts already represented in a graph.
+The lectures distinguish logical reasoning from statistical reasoning.
+Within logical reasoning, deductive reasoning determines whether a conclusion follows from given premises and a rule; inductive reasoning uses observed examples to support the formulation of a general rule; and abductive reasoning seeks a plausible set of preconditions or explanations for an observation.
+The course then focuses on deductive reasoning and reviews basic inference patterns such as Modus Ponens, together with two common strategies: forward reasoning and backward reasoning.
+
+Forward reasoning, or forward chaining, starts from available data and repeatedly applies inference rules to derive additional facts until a goal is reached or no more rules can be applied.
+Materialization computes implicit statements that follow from the assertions and rules, while classification computes implicit subclass relationships from ontology axioms.
+Backward reasoning, or backward chaining, starts with a goal and works backward to identify the facts or rules that would be sufficient to establish it.
+The two strategies differ in whether inference is driven primarily by available facts or by a query goal.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-05.png}
+\captionof{figure}{Forward reasoning (forward chaining) from available facts and inference rules. Source: Lecture 3, slide 30.}
+\end{reportvisual}
+
+Application to PathMind.
+Forward chaining illustrates how facts can be connected step by step, whereas backward chaining highlights the role of the query goal in choosing relevant premises.
+PathMind begins at linked topic entities and expands toward a potential answer, using a question-conditioned priority score.
+This resembles goal-directed graph exploration, not formal forward or backward deduction: a high-scoring path does not necessarily entail the answer.
+The course therefore helps us distinguish the validity of a graph path from the logical sufficiency of its evidence.
+A plausible explanation should be checked against the complete question, especially when several constraints must hold simultaneously.
+
+\subsection{Statistical Reasoning and Knowledge Graph Embeddings}
+
+Statistical reasoning uses learned models to fit observed examples and estimate the probability of missing or unobserved knowledge.
+Knowledge graph embedding is one such approach.
+It maps discrete entities and relations into continuous, usually low-dimensional vector representations.
+These representations allow a model to score candidate triples and support tasks such as predicting a missing entity or relation.
+
+The course uses TransE to illustrate translation-based embedding.
+For a triple (h, r, t), the relation r is modeled as a translation from the head entity h toward the tail entity t; a true triple should have a small distance between h + r and t.
+The lectures also introduce variants such as TransH and TransR, motivated in part by the difficulty of modeling one-to-many, many-to-one and many-to-many relations with the basic TransE formulation.
+Embedding-based reasoning complements symbolic reasoning: it can generalize from learned patterns, while symbolic rules and graph paths provide explicit relationships that can be inspected.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-06.png}
+\captionof{figure}{TransE models a relation as a translation from a head entity to a tail entity. Source: Lecture 3, slide 63.}
+\end{reportvisual}
+
+Application and conclusion.
+TransE demonstrates how numerical representations capture relational information; PathMind extends the use of learned representations through relation-dependent GNN message passing and question-conditioned scoring, rather than directly using TransE.
+We compared the paper's three retrieval strategies using the reported results: on CWQ, random paths, shortest paths and important paths obtain F1 scores of 7.9\%, 57.8\% and 61.4\%, respectively.
+The 3.6-percentage-point gain over shortest paths supports the conclusion that semantic relevance is useful beyond graph distance alone.
+The result illustrates a complementary relationship between statistical ranking and explicit graph evidence, rather than a replacement of formal reasoning by embeddings.
+
+\section{Knowledge Graph Construction and Acquisition}
+
+\subsection{Constructing Graphs from Heterogeneous Data}
+
+Knowledge graph construction extracts knowledge from heterogeneous data sources and organizes it in a common graph.
+The course distinguishes structured data, semi-structured data and unstructured text.
+Structured data may come from relational databases; semi-structured sources include Web tables, lists and infoboxes; unstructured sources require information extraction to identify entities and relations.
+The resulting information is represented as graph data, commonly using RDF triples.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-07.png}
+\captionof{figure}{Knowledge graph construction from heterogeneous data sources. Source: Lecture 4, slide 2.}
+\end{reportvisual}
+
+\subsection{Mapping Relational Databases to RDF}
+
+The lectures review relational database concepts such as tables, fields, data types, primary keys and foreign keys before explaining RDB2RDF, the mapping of relational database content to RDF.
+Two W3C standards are introduced: Direct Mapping and R2RML.
+In a basic Direct Mapping, a table is represented as a class, each row becomes a resource identified using its primary key, columns become properties, and cell values become RDF objects; foreign-key constraints provide links between related resources.
+R2RML is a mapping language that allows more explicit control over the conversion.
+A triples map specifies a logical table, a subject map and predicate--object maps; foreign-key relationships can be represented through joins between related mappings.
+
+\subsection{Extracting Triples from Web Tables}
+
+Web tables contain useful relational information, but their cells and columns do not automatically carry machine-interpretable semantics.
+The course presents triple extraction as a process involving three main subtasks.
+Entity linking maps a string mention in a cell to the corresponding entity in a knowledge base.
+Candidate generation may use dictionaries, string similarity measures such as edit distance or Jaccard similarity, and synonym resources.
+Entity disambiguation then selects the most plausible referent by considering the mention, its context and, in global approaches, the semantic relationships among multiple mentions in the same table.
+
+Column typing assigns a semantic class or type to a table column, while relation extraction identifies the relationship between columns.
+Together, entity linking, column typing and relation extraction turn a Web table into structured triples that can be integrated with an existing knowledge graph.
+The distinction between local and global disambiguation is important: local methods focus on one mention and its context, whereas global methods exploit coherence among several entity assignments.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-08.png}
+\captionof{figure}{The three main subtasks in Web-table triple extraction. Source: Lecture 4, slide 76.}
+\end{reportvisual}
+
+Application to PathMind.
+The acquisition pipeline explains an important precondition of its reasoning module.
+Entity linking must connect a question mention to the correct graph node, while relation extraction and schema mapping must provide the edges needed to connect that node to an answer.
+In the paper's failed CWQ case, the relation connecting Dennis Daugaard to South Dakota is absent from the retrieved evidence, and the model incorrectly answers Garretson.
+We cannot determine from the case whether the missing edge was absent from the full graph or was missed by retrieval.
+Nevertheless, the example demonstrates that an evidence selection mechanism cannot reliably compensate for missing essential evidence.
+In practice, we would examine graph coverage and entity-linking quality before attributing every error to the LLM.
+
+\section{Knowledge Graph Alignment}
+
+\subsection{Motivation and Ontology Matching}
+
+Knowledge graphs are often created independently by different organizations or from different data sources.
+The same real-world object may therefore appear under different names, identifiers, descriptions or schemas.
+Knowledge graph alignment addresses this heterogeneity by finding correspondences across graphs.
+At the schema level, ontology matching identifies correspondences between classes and properties.
+Possible relationships include equivalence, subclass relations and subproperty relations.
+Matching ontologies can help create a more global view, reuse information and support queries across distributed resources.
+
+The lectures introduce element-level matching techniques, including string-based, language-based, resource-based and constraint-based methods.
+String similarity may use edit distance or character n-grams.
+Structure-level techniques compare graph neighborhoods or use the semantic interpretation of the ontology.
+Because individual matchers can have limited coverage or introduce errors, matcher composition and the combination of different evidence sources are also considered.
+
+\subsection{Instance Matching}
+
+Instance matching identifies records in different knowledge graphs that refer to the same real-world object.
+For example, two Chinese encyclopedia datasets may describe the same animal with different property names or identifiers.
+A successful match can establish a sameAs relationship between the two instances.
+The course introduces both embedding-based and rule-based approaches.
+Embedding methods compare vector representations of entities and their relations, while rule-based methods derive matching rules from shared properties and values.
+The central challenge is to distinguish genuine identity from superficial similarity while handling differences in language, schema and data quality.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-09.png}
+\captionof{figure}{Knowledge graph alignment across classes, properties and instances. Source: Lecture 5, slide 7.}
+\end{reportvisual}
+
+Application to PathMind.
+The alignment lecture helps explain how a graph might be enriched before retrieval.
+As a conceptual example, if one source uses a team identifier linked to a mascot and another uses a different identifier for the same team linked to a stadium, the reasoning path may remain disconnected until correct instance matching reconciles them.
+Ontology matching could similarly reconcile equivalent relation names.
+Incorrect alignment, however, can create false paths.
+PathMind does not perform cross-graph alignment or evaluate its effects, so this is a proposed upstream improvement, not a reported feature or result.
+Our conclusion is that reliable alignment should preserve entity identity and relation meaning before learned prioritization is applied.
+
+\section{Integrated Case Analysis and Conclusions}
+
+To apply the course knowledge as a coherent workflow, we examined two cases reported in PathMind.
+In the successful Fredbird case, we first identify the topic entity, represent the question using two linked relation constraints, and inspect whether the retrieved evidence connects the mascot to the team and the team to the stadium.
+Both links are present, so the answer Busch Stadium is supported by the displayed facts.
+This case connects the course concepts of graph representation, graph-pattern matching and multi-hop reasoning to the paper's retrieval and answer-generation stages.
+
+In the unsuccessful case concerning Dennis Daugaard and the Missouri River, the question requires a location satisfying both a governmental-position relation and a geographical constraint.
+The retrieved evidence instead contains a birthplace relation to Garretson and a separate river-related relation to South Dakota.
+Applying the logical-reasoning principles from the course, neither the birthplace fact alone nor the disconnected facts establish both required constraints.
+The missing governmental-position edge explains the reported error.
+These cases lead to three conclusions: correct representation is a prerequisite for retrieving evidence; semantic ranking helps distinguish useful paths from merely connected ones; and the final answer must still be checked against every query constraint.
+These are qualitative conclusions drawn from the published cases, not results of a new experiment.
+
+\section{Learning Outcomes from Part I}
+
+By representing the Fredbird question as connected triples and identifying the intermediate entity, I learned how the Web of Data supports multi-hop question answering and how a natural-language query can be interpreted as a graph pattern.
+
+I learned how symbolic representation and statistical learning complement each other.
+RDF and description logic clarify the meaning and constraints of facts; embeddings and GNNs rank evidence.
+PathMind's path-selection results demonstrate the value of semantic relevance, while its failed case shows why relevance is not equivalent to logical entailment.
+
+Finally, I learned to diagnose the complete reasoning pipeline: acquisition, entity linking and alignment determine available evidence; prioritization determines which paths reach the LLM; and verification determines whether the answer is supported.
+Part II examines how PathMind implements and evaluates its reasoning stages.
+
+\clearpage
+
+\part*{II. Exploring PathMind: Knowledge Graph Reasoning with Large Language Models}
+
+\setcounter{section}{0}
+
+A review of Liu et al., presented at the Fortieth AAAI Conference on Artificial Intelligence (AAAI 2026).
+
+\section{Introduction}
+
+The Web contains interconnected information about people, places, organizations and events.
+Knowledge graphs organize such information as entities connected by labeled relations, allowing machines to move beyond document matching toward structured inference.
+However, the scale, heterogeneity and incompleteness of practical graphs make it difficult to retrieve reliable evidence for questions involving several relationships.
+LLMs can interpret natural-language queries and generate fluent answers, but fluency alone does not guarantee factual correctness.
+
+PathMind addresses the question of how to connect graph retrieval with LLM reasoning without overwhelming the model with irrelevant evidence.
+Its central hypothesis is that selecting semantically important paths is more useful than presenting every plausible path or repeatedly asking an LLM to explore the graph.
+The paper's contributions are a selective reasoning framework, a learned priority function combining accumulated and estimated future costs, and a two-stage training procedure that encourages accurate answers and preference for informative paths.
+
+\section{Core Motivation and Theoretical Foundation}
+
+\subsection{Knowledge graphs and task formulation}
+
+A knowledge graph is defined as G = (E, R, T), where E is the set of entities, R the set of relations and T the set of factual triples (head entity, relation, tail entity).
+A reasoning path is a sequence of connected triples.
+Given a natural-language question q, the task is to infer an answer entity a from G.
+The authors assume that topic entities in the question and labeled answer entities are linked to the graph.
+This assumption is important: the paper does not evaluate a fully open-ended system that must independently discover and link all question entities.
+
+The paper formulates answer prediction by marginalizing over candidate reasoning paths.
+In Equation (1), the retriever estimates which path is relevant to a question and the LLM estimates the probability of an answer conditioned on that path:
+
+\[
+P(a \mid q,G) = \sum_{\pi} P_{\phi}(a \mid q,\pi)\,P_{\varphi}(\pi \mid q,G).
+\]
+
+This formulation separates evidence discovery from answer generation, making the quality of retrieved paths a central determinant of downstream performance.
+
+\subsection{Retrieval-augmented and synergy-augmented methods}
+
+Retrieval-augmented approaches retrieve graph triples or paths before passing the evidence to an LLM.
+RoG, for example, uses relational planning, retrieval and reasoning, while GNN-RAG uses graph neural retrieval and shortest paths to supply structured evidence.
+These methods reduce the need for repeated LLM calls, but a retrieved path can be structurally valid without being useful for the specific question.
+Treating several candidate paths alike can obscure the evidence that actually supports an answer.
+
+Synergy-augmented approaches such as Think-on-Graph (ToG) use the LLM to interact with the graph iteratively.
+Plan-on-Graph (PoG) introduces self-correcting adaptive planning.
+Such methods can adjust their search in response to intermediate discoveries, but repeated interactions with the LLM and the graph increase inference overhead.
+Their effectiveness is also sensitive to the breadth and depth of the search.
+The paper illustrates this contrast in Figure 10 through an example question about Amazon's competitor in the global marketplace.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-10.png}
+\captionof{figure}{Comparison of retrieval-augmented and synergy-augmented knowledge graph reasoning methods. Source: the PathMind paper, Figure 1, p. 15386.}
+\end{reportvisual}
+
+\subsection{Research motivation}
+
+PathMind occupies a middle position.
+It retains the efficiency of retrieval-augmented reasoning while introducing a learned mechanism to evaluate which graph trajectories deserve attention.
+For example, a question about a company's competitor may be supported by evidence involving a shared market, whereas paths linking the companies through a common partner may be less informative.
+The example in the paper illustrates semantic relevance rather than a universally valid logical rule: sharing a market does not by itself prove competition.
+
+\section{The PathMind Framework}
+
+\subsection{Overall architecture and subgraph retrieval}
+
+The framework consists of three consecutive modules: subgraph retrieval, path prioritization and knowledge reasoning.
+Figure 11 reproduces the architecture in the source paper.
+A local graph is constructed first, promising paths are then selected, and the LLM receives textual representations of those paths to answer the question.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-11.png}
+\captionof{figure}{PathMind architecture. Source: the PathMind paper, Figure 2, p. 15388.}
+\end{reportvisual}
+
+For each linked topic entity, the retrieval module extracts its k-hop neighborhood.
+The union of these neighborhoods determines the entity set of the query subgraph; relational triples connecting these entities form its edges.
+In the reported implementation, k is set to three.
+Restricting the search to a question-specific subgraph reduces the number of entities to be processed, but any answer or essential relation omitted at this step may become inaccessible to later modules.
+
+A graph neural network (GNN) encodes the subgraph using relation-dependent message passing.
+At each layer, a node aggregates transformed representations of adjacent entities and updates its own state.
+Relation matrices are trainable, and node and relation representations are initially random.
+After multiple layers, the learned embeddings encode local structural dependencies.
+A pretrained BERT encoder produces the question representation used to condition path scoring.
+
+\subsection{Semantic-aware path prioritization}
+
+PathMind draws inspiration from A* search, which evaluates a state using the cost already incurred and the estimated cost remaining.
+The paper adapts this idea to semantic relations rather than geometric distance.
+A learned score guides the selection of candidate entities, allowing the retriever to consider both the evidence accumulated along a path and its potential relevance to an unknown target answer.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-12.png}
+\captionof{figure}{Accumulated and estimated future costs for candidate entities. Source: the PathMind paper, Figure 3, p. 15389.}
+\end{reportvisual}
+
+The accumulated representation d(q, e) aggregates query-conditioned triple weights over paths connecting the question's topic entities to a current entity e.
+Each triple weight is derived from its entity and relation representations and the question embedding.
+Thus, two paths of identical length can receive different semantic evaluations.
+The future component f(e, a) is estimated through a feed-forward network that takes the accumulated representation and the question as input, rather than requiring the unknown answer at inference time.
+
+\[
+d(q,e) = \sum_{\pi \in \Pi(q \to e)} \sum_{\tau \in \pi} w_q(\tau)
+\]
+
+\[
+f(e,a) = \operatorname{FFN}([d(q,e),q])
+\]
+
+\[
+s_q(e) = \operatorname{sigmoid}(\operatorname{MLP}(d(q,e) + f(e,a)))
+\]
+
+The equations above summarize Equations (3)--(5) in the PathMind paper.
+FFN denotes the feed-forward network and \(\tau\) denotes a triple.
+The score is trained through binary cross-entropy: answer entities are positive examples and other subgraph entities are negative examples.
+During retrieval, the model repeatedly selects the top-K entities according to the learned scores.
+The authors use K = 3 and maximum iteration counts of two for WebQSP and four for CWQ.
+Unlike classical A*, the learned score is not demonstrated to be an admissible heuristic; the method should therefore be understood as A*-inspired prioritization rather than an optimal-path guarantee.
+
+The selection procedure operates over candidate entities rather than evaluating every possible complete path.
+In each iteration, the learned scores rank the candidates and retain a limited number for further exploration.
+This restricts the branching factor, but a relevant branch can be discarded early if its intermediate entities receive low scores.
+Unlike an exhaustive search, the method trades guaranteed coverage for practical retrieval efficiency.
+
+\subsection{Task-specific instruction tuning}
+
+After path selection, the retrieved triples are verbalized as textual evidence.
+During supervised fine-tuning (SFT), the model receives the question and selected paths and learns to generate the labeled answer set.
+The objective is to maximize the conditional likelihood of correct answers.
+This stage adapts the pretrained language model to the structure and vocabulary of knowledge graph question answering, rather than relying solely on its general pretraining.
+
+\subsection{Path-wise preference alignment}
+
+The second stage uses direct preference optimization (DPO).
+For a question, the selected important paths are treated as preferred examples, whereas less preferred paths are sampled from the remaining candidate paths in the query subgraph.
+The SFT model acts as the reference policy.
+The DPO objective encourages the trained model to assign greater relative likelihood to preferred paths, with a regularization parameter controlling the deviation from the reference.
+This procedure is intended to improve the model's sensitivity to useful evidence without requiring repeated LLM-guided exploration at inference time.
+
+The distinction between the two stages is significant: SFT provides direct supervision on correct answers, while the preference stage provides supervision on the relative desirability of reasoning evidence.
+However, because the preferred paths are generated by the retriever itself, preference quality depends on the accuracy of that retriever.
+
+During inference, the trained GNN and priority function select the evidence before the LLM generates a response.
+The preference-learning stage is performed during training, not through repeated preference comparisons at inference.
+This separation explains how PathMind can retain explicit reasoning paths while requiring only one reported LLM call per query.
+
+\section{Experimental Evaluation}
+
+\subsection{Datasets, metrics and implementation}
+
+The authors evaluate on WebQuestionSP (WebQSP) and Complex WebQuestions (CWQ).
+WebQSP is a knowledge base question answering benchmark, while CWQ emphasizes more complex, compositional questions.
+Hits@1 measures the proportion of questions whose highest-ranked answer is correct.
+F1 balances precision and recall over predicted and reference answers; it is particularly useful when a question has multiple correct entities.
+
+PathMind uses Llama3.1-8B, a three-hop subgraph, and top-three node selection.
+The paper reports three epochs of reasoning training, a batch size of two, a learning rate of \(2 \times 10^{-5}\), a warm-up ratio of 0.03, a DPO learning rate of \(5 \times 10^{-6}\), \(\beta\) = 0.1, and a maximum input length of 2,048 tokens.
+The implementation uses PyTorch and two NVIDIA A800 GPUs.
+
+\subsection{Overall performance}
+
+\begin{reportvisual}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Method} & \textbf{\shortstack{WebQSP \\ Hits@1}} & \textbf{\shortstack{WebQSP \\ F1}} & \textbf{\shortstack{CWQ \\ Hits@1}} & \textbf{\shortstack{CWQ \\ F1}} \\
+\midrule
+\textbf{ReaRev} & \textbf{76.4} & \textbf{70.9} & \textbf{52.9} & \textbf{47.8} \\
+\textbf{GPT-4o} & \textbf{61.8} & \textbf{43.6} & \textbf{38.2} & \textbf{32.9} \\
+\textbf{RoG} & \textbf{85.7} & \textbf{70.8} & \textbf{62.6} & \textbf{56.2} \\
+\textbf{GNN-RAG*} & \textbf{86.4} & \textbf{69.0} & \textbf{67.3} & \textbf{59.1} \\
+\textbf{EPERM} & \textbf{88.8} & \textbf{72.4} & \textbf{66.2} & \textbf{58.9} \\
+\textbf{GCR*} & \textbf{88.3} & \textbf{65.4} & \textbf{68.6} & \textbf{53.2} \\
+\textbf{PathMind} & \textbf{89.5} & \textbf{72.8} & \textbf{70.7} & \textbf{61.4} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Selected baseline results (\%), adapted from the PathMind paper, Table 1. * denotes results reproduced by the paper's authors using Llama3.1-8B.}
+\end{reportvisual}
+
+PathMind achieves the highest reported scores on both datasets.
+Calculated directly from the displayed values, it improves WebQSP Hits@1 by 0.7 percentage points over EPERM and F1 by 0.4 points.
+On CWQ, it exceeds GCR, the strongest displayed Hits@1 baseline, by 2.1 points and GNN-RAG, the strongest F1 baseline, by 2.3 points.
+Compared specifically with GNN-RAG on CWQ, the relative increases are approximately 5.1\% for Hits@1 and 3.9\% for F1, consistent with the paper's discussion.
+These comparisons suggest greater benefits when evidence selection must handle complex questions, although benchmark scores alone do not establish which factors cause the improvement.
+
+\subsection{Ablation and path selection experiments}
+
+\begin{reportvisual}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Variant} & \textbf{\shortstack{WebQSP \\ Hits@1}} & \textbf{\shortstack{WebQSP \\ F1}} & \textbf{\shortstack{CWQ \\ Hits@1}} & \textbf{\shortstack{CWQ \\ F1}} \\
+\midrule
+\textbf{PathMind} & \textbf{89.5} & \textbf{72.8} & \textbf{70.7} & \textbf{61.4} \\
+\textbf{Without prioritization} & \textbf{84.0} & \textbf{66.2} & \textbf{64.3} & \textbf{56.1} \\
+\textbf{Without alignment} & \textbf{87.1} & \textbf{69.5} & \textbf{67.2} & \textbf{58.6} \\
+\textbf{Without training} & \textbf{66.8} & \textbf{48.0} & \textbf{41.3} & \textbf{27.4} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Model ablations (\%), adapted from the PathMind paper, Table 2.}
+\end{reportvisual}
+
+Removing path prioritization reduces Hits@1 by 5.5 and 6.4 percentage points on WebQSP and CWQ, respectively.
+Removing preference alignment reduces the corresponding scores by 2.4 and 3.5 points.
+Eliminating the two-stage training procedure causes the largest decline, particularly on CWQ, where F1 decreases by 34.0 points.
+The results support the importance of both retrieval quality and task-specific training, but the effects should not be interpreted as independent additive contributions because the modules interact.
+
+\begin{reportvisual}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Path selection} & \textbf{\shortstack{WebQSP \\ Hits@1}} & \textbf{\shortstack{WebQSP \\ F1}} & \textbf{\shortstack{CWQ \\ Hits@1}} & \textbf{\shortstack{CWQ \\ F1}} \\
+\midrule
+\textbf{Random paths} & \textbf{35.6} & \textbf{10.4} & \textbf{26.8} & \textbf{7.9} \\
+\textbf{Shortest paths} & \textbf{85.4} & \textbf{68.1} & \textbf{66.2} & \textbf{57.8} \\
+\textbf{Important paths} & \textbf{89.5} & \textbf{72.8} & \textbf{70.7} & \textbf{61.4} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Path selection strategies (\%), adapted from the PathMind paper, Table 3.}
+\end{reportvisual}
+
+Semantic prioritization outperforms random walks and shortest paths.
+Relative to shortest paths, it improves F1 by 4.7 points on WebQSP and 3.6 points on CWQ.
+The findings demonstrate that structural proximity alone is not a sufficient criterion for evidence selection.
+The authors also vary K from one to five: F1 rises initially but tends to decrease beyond K = 3, despite improved retrieval coverage and more retrieved paths.
+This illustrates a trade-off between completeness and noise.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-13.png}
+\captionof{figure}{Effect of the node-selection budget on retrieval coverage and reasoning performance. Source: the PathMind paper, Figure 4, p. 15391.}
+\end{reportvisual}
+
+\subsection{Transferability and scalability}
+
+The authors test Llama2-7B, Qwen2-7B and Llama3.1-8B as backbones.
+On CWQ, their respective Hits@1 results are 65.2\%, 66.5\% and 70.7\%; F1 scores are 57.3\%, 58.0\% and 61.4\%.
+These results indicate that the framework is not tied to one language model.
+Figure 14 presents the paper's scalability analysis, comparing PathMind and RoG across question-hop groups and answer-set sizes.
+PathMind retains its lead in the displayed groups.
+This is evidence of robustness across question categories, not a direct measurement of scalability to much larger graph sizes.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-14.png}
+\captionof{figure}{Performance across question-hop groups and answer-set sizes on CWQ. Source: the PathMind paper, Figure 6, p. 15392.}
+\end{reportvisual}
+
+\subsection{Efficiency and interpretability}
+
+\begin{reportvisual}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Method} & \textbf{Hits@1 (\%)} & \textbf{Time (s)} & \textbf{LLM calls} & \textbf{Input tokens} \\
+\midrule
+\textbf{ToG} & \textbf{75.1} & \textbf{16.14} & \textbf{11.6} & \textbf{7,069} \\
+\textbf{PoG} & \textbf{87.3} & \textbf{16.80} & \textbf{9.0} & \textbf{5,518} \\
+\textbf{RoG} & \textbf{85.7} & \textbf{2.60} & \textbf{2} & \textbf{521} \\
+\textbf{GNN-RAG} & \textbf{86.4} & \textbf{1.52} & \textbf{1} & \textbf{414} \\
+\textbf{GCR} & \textbf{88.3} & \textbf{3.60} & \textbf{2} & \textbf{231} \\
+\textbf{PathMind} & \textbf{89.5} & \textbf{2.23} & \textbf{1} & \textbf{216} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Selected efficiency results on WebQSP, adapted from the PathMind paper, Table 5.}
+\end{reportvisual}
+
+PathMind requires one LLM call and 216 input tokens per reported inference, compared with nine calls and 5,518 tokens for PoG.
+It reduces the reported token count by about 96.1\% relative to PoG and 47.8\% relative to GNN-RAG.
+However, its average runtime of 2.23 seconds is higher than GNN-RAG's 1.52 seconds.
+PathMind therefore offers a favorable accuracy--token trade-off rather than the fastest inference among all methods.
+The efficiency results are specific to the reported benchmark and setup and should not be treated as universal deployment costs.
+
+The case studies reproduced in Figure 15 illustrate both success and failure.
+In the first case, the system connects Fredbird to the St.
+Louis Cardinals and then to Busch Stadium, correctly answering a two-hop question about the team's home field.
+In the second, it distinguishes relevant evidence about Sharon Mae Disney from another child of Walt Disney.
+The third case fails after missing the relationship between Dennis Daugaard and South Dakota.
+These cases suggest that explicit paths facilitate inspection, while also revealing that incomplete retrieval can produce a plausible but incorrect answer.
+
+\begin{reportvisual}
+\includegraphics[width=0.94\linewidth,height=0.64\textheight,keepaspectratio]{figure-15.png}
+\captionof{figure}{Three reasoning examples illustrating successful and unsuccessful evidence selection. Source: the PathMind paper, Figure 5, p. 15392.}
+\end{reportvisual}
+
+\section{Related Work and Discussion}
+
+\subsection{Relevance to Web Science}
+
+PathMind is relevant to Web Science because the Web is not merely a collection of documents but also a network of entities and relationships.
+The Semantic Web aims to make such relationships machine-readable, and knowledge graphs provide a practical representation for connecting structured information across domains.
+PathMind demonstrates how graph structure can be combined with natural-language interfaces: graph retrieval provides factual context, semantic prioritization identifies relevant connections, and the LLM translates those connections into an answer intelligible to users.
+
+The integrated analysis in Part I connects formal knowledge representation, graph-pattern matching, statistical reasoning, construction and alignment to PathMind.
+Part II builds on those conclusions by examining how its learned retriever and two-stage LLM training operate and how the authors evaluate them.
+The distinction between upstream graph quality and downstream evidence selection is essential: the paper assumes linked topic entities and an existing graph, rather than solving the full knowledge-engineering pipeline.
+
+Potential applications include semantic search, question answering over organizational data, digital libraries and recommendation systems.
+For example, a user may ask a question that links an author, an institution and a research topic across several graph relations.
+A path-based system could expose the supporting connections rather than returning only a list of documents.
+These are potential applications inferred from the architecture, not applications independently evaluated in the paper.
+In real Web environments, entity linking, source provenance, graph updates and access control would also have to be addressed.
+
+\subsection{Strengths and Limitations}
+
+The principal strength of PathMind is that it explicitly treats evidence selection as a learning problem.
+Its comparison of random, shortest and important paths supports the claim that semantic relevance matters.
+Its two-stage training design also links graph retrieval with LLM behavior, and the single-call inference procedure offers an attractive alternative to repeated agent-style exploration.
+
+Nevertheless, several limitations remain.
+First, the fixed initial neighborhood creates a retrieval ceiling: missing triples or incorrect entity linking can make a correct answer unreachable.
+Second, the priority function aggregates evidence from multiple paths and supervises entity scores using final answers; an intermediate entity can be essential even though it is not a labeled answer.
+The paper does not establish whether this supervision consistently identifies intermediate logical dependencies.
+Third, preferred DPO examples are defined by the retriever, which may reinforce retrieval errors rather than independently verify the logical validity of paths.
+
+Fourth, explicit paths improve traceability, but a correct answer accompanied by a relevant path does not prove that the LLM actually relied on that path.
+The case studies are informative but do not provide a quantitative causal faithfulness test.
+Finally, the paper reports two benchmark datasets and does not provide uncertainty intervals for the main scores, so the statistical reliability of small gains is unclear.
+The exact cost of GNN retrieval, training and graph preprocessing is not separately quantified in the efficiency table.
+These are analytical limitations identified in this report, rather than additional experimental findings.
+
+\subsection{Future Research Directions}
+
+Adaptive retrieval is a promising extension.
+Rather than always using the same neighborhood size and node budget, a system could expand the search when answer coverage or path-confidence estimates are low.
+A validation study could compare fixed and adaptive retrieval under equal token and latency budgets, measuring answer-set recall, Hits@1, F1 and retrieval time by question complexity.
+
+A second direction is evidence-aware preference learning.
+Preference pairs could incorporate hard negatives that are structurally plausible but fail a question constraint, and verified intermediate paths could provide more direct supervision.
+The improvement should be tested by comparing the original preference construction with verified and hard-negative variants under the same backbone and training budget.
+
+A third direction is answer verification and calibrated abstention.
+The system could verify that predicted entities satisfy the retrieved relational constraints and decline to answer when required evidence is missing.
+Counterfactual tests that remove or replace essential triples would help determine whether model predictions truly depend on graph evidence.
+Evaluation should include faithfulness, abstention accuracy, robustness to missing facts and computational overhead.
+These proposals are prospective and have not been validated in the reviewed work.
+
+\section{Learning Outcomes from Studying PathMind}
+
+Studying PathMind helped me understand that LLM-based knowledge graph reasoning is not simply a matter of sending all retrieved triples to a language model.
+Building on the course-based case analysis, I learned how the retrieve-prioritize-reason design operationalizes semantic relevance: it constructs a query-specific subgraph, prioritizes promising candidates and supplies selected paths for answer generation.
+Comparing retrieval-augmented and synergy-augmented methods also clarified the trade-off between one-shot retrieval and iterative LLM-guided exploration.
+
+At the methodological level, I learned to distinguish supervised fine-tuning (SFT) from direct preference optimization (DPO).
+SFT teaches the LLM to generate answers from selected evidence, whereas DPO encourages preference for more informative paths.
+I also learned to interpret the A*-inspired priority function carefully: it combines accumulated evidence with estimated future cost, but does not provide the optimality guarantee of classical A* search.
+
+The experiments taught me to evaluate a method from several perspectives: baseline comparisons measure overall performance, ablations test component contributions, path-selection comparisons examine semantic prioritization, and efficiency results reveal trade-offs among accuracy, runtime, LLM calls and tokens.
+The case studies show that interpretable paths support inspection but do not prove faithful reliance.
+Finally, I learned that PathMind improves the reasoning stage of the knowledge-engineering pipeline while still depending on graph completeness, entity linking, construction and alignment.
+
+\section{Conclusion}
+
+PathMind presents a meaningful contribution to knowledge graph reasoning by combining local graph retrieval, semantic-aware path prioritization and task-specific LLM training.
+Its central insight is that the usefulness of reasoning evidence depends on semantic relevance rather than merely on its availability or structural distance.
+The reported results on WebQSP and CWQ show improvements over competitive baselines, and ablation studies support the importance of path selection and preference alignment.
+The efficiency analysis also indicates substantial reductions in LLM input tokens and calls relative to iterative methods, although PathMind is not the fastest method in the comparison.
+
+From the perspective of Web Science, the framework illustrates a promising way to integrate machine-readable relational knowledge with natural-language reasoning.
+However, incomplete retrieval, imperfect preference supervision and the distinction between transparent evidence and faithful model behavior remain important unresolved problems.
+Future work should examine adaptive graph exploration, independently verified reasoning evidence and more comprehensive evaluation of answer faithfulness.
+Overall, the paper provides a useful foundation for building graph-grounded question answering systems that balance accuracy, interpretability and computational efficiency.
+
+\end{document}
